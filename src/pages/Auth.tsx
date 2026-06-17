@@ -68,8 +68,18 @@ export default function Auth() {
         }}
       >
         {/* logo sign on the left side */}
-        <div style={{ fontSize: 16, fontWeight: 500, color: "#7c5cbf" }}>
-          logo
+        <div
+          style={{
+            padding: 12,
+            fontSize: 36,
+            fontWeight: 500,
+            background: "linear-gradient(135deg, #7c5cbf, #4f8ef7)",
+            WebkitBackgroundClip: "text",
+            backgroundClip: "text",
+            WebkitTextFillColor: "transparent",
+          }}
+        >
+          SL Analyse
         </div>
         {/*  language sign on the right side */}
         <div
