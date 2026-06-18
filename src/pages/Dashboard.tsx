@@ -22,6 +22,7 @@ import {
 import { useLanguage } from "../languageContent";
 import { analyzeData, chatWithHistoryData } from "../openai";
 import { HandCoins, ShoppingBag, BookOpenCheck, Undo2 } from "lucide-react";
+import { saveAnalysis } from "../history-data";
 
 export default function Dashboard() {
   const [userSubmitData, setUserSubmitData] = useState<any[]>([]);
@@ -116,6 +117,7 @@ export default function Dashboard() {
       language,
     );
     setReport(analysis);
+    await saveAnalysis(analysis, statsConcequence);
     setLoading(false);
   };
 
