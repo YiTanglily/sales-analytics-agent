@@ -22,7 +22,7 @@ import {
 import { useLanguage } from "../languageContent";
 import { analyzeData, chatWithHistoryData } from "../openai";
 import { HandCoins, ShoppingBag, BookOpenCheck, Undo2 } from "lucide-react";
-import { saveAnalysis } from "../history-data";
+import { saveAnalysis, getAnalyses } from "../history-data";
 
 export default function Dashboard() {
   const [userSubmitData, setUserSubmitData] = useState<any[]>([]);
@@ -42,6 +42,9 @@ export default function Dashboard() {
   const [chatLoading, setChatLoading] = useState<boolean>(false);
   const [currentStats, setCurrentStats] = useState<any>(null);
   const { language } = useLanguage();
+
+  const [history, setHistory] = useState<any[]>([]);
+  const [selectedReport, setSelectedReport] = useState<string>("");
 
   // the scrolling of ref
   const mainRef = useRef<HTMLDivElement>(null);
@@ -147,6 +150,13 @@ export default function Dashboard() {
     // put the ai answer in history
     setChatHistory([...newHistory, { role: "assistant", content: answer }]);
     setChatLoading(false);
+  };
+
+  // get the history
+  const handleShowHistory = async () => {
+    setActiveNav("history");
+    const data = await getAnalyses();
+    setHistory(data);
   };
 
   //  card component(temples)
@@ -284,6 +294,13 @@ export default function Dashboard() {
           >
             AI chat
           </div>
+
+          <div
+            style={navigationTemple(activeNav === "history")}
+            onClick={handleShowHistory}
+          >
+            History
+          </div>
         </div>
 
         {/*  log out button */}
@@ -318,6 +335,72 @@ export default function Dashboard() {
         <h1 style={{ margin: "0 0 24px", color: "#4a3f6b", fontWeight: 500 }}>
           Dashboard
         </h1>
+
+        {/* history */}
+        {activeNav === "history" && (
+          <div style={cardStyle}>
+            <h2 style={titleTemple}>History</h2>
+            {history.length === 0 ? (
+              <p style={{ color: "#a99fc0", fontSize: 13 }}>
+                No saved analyses yet.
+              </p>
+            ) : (
+              <div
+                style={{ display: "flex", flexDirection: "column", gap: 10 }}
+              >
+                {history.map((item) => (
+                  <div
+                    key={item.id}
+                    onClick={() =>
+                      setSelectedReport(
+                        selectedReport === item.report ? "" : item.report,
+                      )
+                    }
+                    style={{
+                      padding: "12px 16px",
+                      borderRadius: 12,
+                      border: "1px solid #e5ddf2",
+                      background: "rgba(255,255,255,0.7)",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <div
+                      style={{
+                        fontSize: 13,
+                        color: "#4a3f6b",
+                        fontWeight: 500,
+                      }}
+                    >
+                      {item.createdAt?.toDate
+                        ? item.createdAt.toDate().toLocaleString()
+                        : "—"}
+                    </div>
+                    <div
+                      style={{ fontSize: 12, color: "#9088a8", marginTop: 4 }}
+                    >
+                      Revenue: ${item.totalRevenue} · Return rate:{" "}
+                      {item.returnRate}%
+                    </div>
+                  </div>
+                ))}
+
+                {selectedReport && (
+                  <div
+                    style={{
+                      marginTop: 16,
+                      padding: 16,
+                      borderRadius: 12,
+                      border: "1px solid #e5ddf2",
+                      background: "rgba(255,255,255,0.7)",
+                    }}
+                  >
+                    <ReactMarkdown>{selectedReport}</ReactMarkdown>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* upload UI */}
         <div style={cardStyle} ref={uploadRef}>
