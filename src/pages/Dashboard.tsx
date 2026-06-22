@@ -22,7 +22,7 @@ import {
 import { useLanguage } from "../languageContent";
 import { analyzeData, chatWithHistoryData } from "../openai";
 import { HandCoins, ShoppingBag, BookOpenCheck, Undo2 } from "lucide-react";
-import { saveAnalysis, getAnalyses } from "../history-data";
+import { saveAnalysis, getAnalyses, deleteAnalysis } from "../history-data";
 
 export default function Dashboard() {
   const [userSubmitData, setUserSubmitData] = useState<any[]>([]);
@@ -159,6 +159,13 @@ export default function Dashboard() {
     setHistory(data);
   };
 
+  // delete history
+  const handleDelete = async (id: string) => {
+    if (!window.confirm("confirm to delete it?")) return;
+    await deleteAnalysis(id);
+    const data = await getAnalyses(); // read the data after deleting
+    setHistory(data);
+  };
   //  card component(temples)
   const cardStyle: React.CSSProperties = {
     background: "rgba(255,255,255,0.65)",
@@ -381,6 +388,24 @@ export default function Dashboard() {
                       Revenue: ${item.totalRevenue} · Return rate:{" "}
                       {item.returnRate}%
                     </div>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDelete(item.id);
+                      }}
+                      style={{
+                        marginTop: 8,
+                        padding: "4px 10px",
+                        fontSize: 12,
+                        color: "#b00020",
+                        background: "transparent",
+                        border: "1px solid #e0c0c8",
+                        borderRadius: 6,
+                        cursor: "pointer",
+                      }}
+                    >
+                      delete
+                    </button>
                   </div>
                 ))}
 
