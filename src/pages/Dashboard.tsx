@@ -155,6 +155,7 @@ export default function Dashboard() {
   // get the history
   const handleShowHistory = async () => {
     setActiveNav("history");
+    mainRef.current?.scrollTo({ top: 0, behavior: "smooth" });
     const data = await getAnalyses();
     setHistory(data);
   };
