@@ -6,6 +6,8 @@ import {
   query,
   orderBy,
   serverTimestamp,
+  doc,
+  deleteDoc,
 } from "firebase/firestore";
 
 // keep the analytics history
@@ -32,4 +34,10 @@ export async function getAnalyses() {
   );
   const snapshot = await getDocs(q);
   return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+}
+// delete function
+export async function deleteAnalysis(id: string) {
+  const user = auth.currentUser;
+  if (!user) return;
+  await deleteDoc(doc(db, "users", user.uid, "analyses", id));
 }
