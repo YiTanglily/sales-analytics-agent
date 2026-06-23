@@ -70,7 +70,7 @@ Keep the response clear and concise.${langInstruction}
 
   const result = await response.json();
   return result.choices[0].message.content;
-  //   有的时候AI会给两个版本以上的答案，为了让系统简洁化，只保留和返回第一个答案。
+  //   keep the first anwser。
 }
 
 //  ai chat

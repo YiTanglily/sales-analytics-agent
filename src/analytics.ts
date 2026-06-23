@@ -82,7 +82,6 @@ export function calculateStates(
     productData[productName].count += 1;
   });
 
-  //  finding the top 5 products
   const productArray = Object.entries(productData);
   const top5 = [...productArray]
     .sort((a, b) => b[1].revenue - a[1].revenue)
