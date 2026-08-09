@@ -195,6 +195,7 @@ export default function Dashboard() {
     fontSize: 14,
     outline: "none",
     display: "block",
+    color: "#333",
   };
 
   const navigationTemple = (active: boolean): React.CSSProperties => ({
@@ -450,7 +451,7 @@ export default function Dashboard() {
               {/* ===== required ===== */}
               <div>
                 <label style={metricLabel}>
-                  <h2>Price column</h2>
+                  <h2 style={{ color: "#333" }}>Price column</h2>
                   <span style={{ color: "red" }}> *required </span>
                 </label>
 
@@ -470,7 +471,7 @@ export default function Dashboard() {
 
               <div>
                 <label style={metricLabel}>
-                  <h2>Quantity column</h2>
+                  <h2 style={{ color: "#333" }}>Quantity column</h2>
                   <span style={{ color: "red" }}> *required</span>
                 </label>
 
@@ -493,7 +494,7 @@ export default function Dashboard() {
               {/* =====Optional===== */}
               <div>
                 <label style={metricLabel}>
-                  <h2>Category column </h2>
+                  <h2 style={{ color: "#333" }}>Category column </h2>
                   <span style={{ color: "gray" }}>(Optional)</span>
                 </label>
                 <select
@@ -512,7 +513,7 @@ export default function Dashboard() {
 
               <div>
                 <label style={metricLabel}>
-                  <h2>Date column </h2>
+                  <h2 style={{ color: "#333" }}>Date column </h2>
                   <span style={{ color: "gray" }}>(Optional)</span>
                 </label>
                 <select

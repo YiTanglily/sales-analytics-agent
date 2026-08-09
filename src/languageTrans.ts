@@ -70,7 +70,7 @@ export const translateLanguage = {
     loginTitle: "登陆",
     registerTitle: "注册",
     email: "邮件",
-    password: "新密码",
+    password: "密码",
     confirm: "确认",
     switchToRegister: "没有账号？注册 →",
     switchToLogin: "已有账号？登陆 →",
