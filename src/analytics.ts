@@ -1,3 +1,39 @@
+export const parseNumber = (v: string | undefined): number | null => {
+  if (v === undefined) return null;
+
+  const s = String(v).replace(/[^\d,.]/g, "");
+  const hasDecimal = /[,.]\d\d?$/.test(s);
+
+  let normalized: string;
+  if (hasDecimal) {
+    const lastSep = Math.max(s.lastIndexOf("."), s.lastIndexOf(","));
+    const intPart = s.slice(0, lastSep).replace(/[.,]/g, "");
+    const decPart = s.slice(lastSep + 1);
+
+    normalized = `${intPart}.${decPart}`;
+  } else {
+    normalized = s.replace(/[.,]/g, "");
+  }
+  if (normalized === "") return null;
+  const n = Number(normalized);
+
+  if (Number.isNaN(n)) return null;
+  return String(v).trim().startsWith("-") ? -n : n;
+};
+
+export const toMonth = (date: string | undefined): string | null => {
+  if (!date) return null;
+  const s = date.trim();
+
+  // Format 1: 2026-03-15
+  const f1 = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (f1) return `${f1[1]}-${f1[2].padStart(2, "0")}`;
+  // Format 2: 15/03/2026 (day first)
+  const f2 = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (f2) return `${f2[3]}-${f2[2].padStart(2, "0")}`;
+  return null;
+};
+
 export function calculateStates(
   data: any[],
   priceCol: string,
@@ -7,8 +43,8 @@ export function calculateStates(
 ) {
   const total = data.length;
 
-  const getPrice = (row: any) => parseFloat(row[priceCol] || "0");
-  const getQty = (row: any) => parseFloat(row[qtyCol] || "0");
+  const getPrice = (row: any) => parseNumber(row[priceCol]) ?? 0;
+  const getQty = (row: any) => parseNumber(row[qtyCol]) ?? 0;
   const getRevenue = (row: any) => getPrice(row) * getQty(row);
 
   // Cleaning Data
@@ -106,9 +142,8 @@ export function calculateStates(
   const monthlyTrend: Record<string, number> = {};
   if (dateCol) {
     validData.forEach((row) => {
-      const date = row[dateCol];
-      if (date) {
-        const month = date.slice(0, 7);
+      const month = toMonth(row[dateCol]);
+      if (month !== null) {
         // saving the year and month
         monthlyTrend[month] = (monthlyTrend[month] || 0) + getRevenue(row);
       }
