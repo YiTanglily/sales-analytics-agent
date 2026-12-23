@@ -47,14 +47,13 @@ export function calculateStates(
   categoryCol: string,
   dateCol?: string,
 ) {
-  const total = data.length;
-
   const getPrice = (row: any) => parseNumber(row[priceCol]) ?? 0;
   const getQty = (row: any) => parseNumber(row[qtyCol]) ?? 0;
   const getRevenue = (row: any) => getPrice(row) * getQty(row);
 
   // Cleaning Data
   const validData = data.filter((row) => getPrice(row) > 0 && getQty(row) > 0);
+  const total = validData.length;
 
   // Total Sales Volume
   const totalSale = validData.reduce((sum, row) => sum + getRevenue(row), 0);
@@ -64,7 +63,7 @@ export function calculateStates(
     const r = row["Return"] || row["return"] || row["退货"] || "0";
     return r === "1" || r === "yes" || r === "Yes";
   };
-  const returnCount = data.filter(returnData).length;
+  const returnCount = validData.filter(returnData).length;
   const returnRate = ((returnCount / total) * 100).toFixed(2);
 
   // category revenue and the detail of returning-rate
@@ -169,8 +168,8 @@ export function calculateStates(
   });
 
   return {
-    totalRows: total,
-    validRow: validData.length,
+    totalRows: data.length,
+    validRow: total,
     totalRevenue: totalSale.toFixed(2),
     returnRate,
     categoryAnalysis,
