@@ -21,16 +21,22 @@ export const parseNumber = (v: string | undefined): number | null => {
   return String(v).trim().startsWith("-") ? -n : n;
 };
 
+const buildMonth = (year: string, month: string): string | null => {
+  const m = Number(month);
+  if (m < 1 || m > 12) return null;
+  return `${year}-${month.padStart(2, "0")}`;
+};
+
 export const toMonth = (date: string | undefined): string | null => {
   if (!date) return null;
   const s = date.trim();
 
   // Format 1: 2026-03-15
-  const f1 = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-  if (f1) return `${f1[1]}-${f1[2].padStart(2, "0")}`;
+  const f1 = s.match(/^(\d{4})[/.-](\d{1,2})[/.-](\d{1,2})([T ].*)?$/);
+  if (f1) return buildMonth(f1[1], f1[2]);
   // Format 2: 15/03/2026 (day first)
-  const f2 = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-  if (f2) return `${f2[3]}-${f2[2].padStart(2, "0")}`;
+  const f2 = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})([T ].*)?$/);
+  if (f2) return buildMonth(f2[3], f2[2]);
   return null;
 };
 
