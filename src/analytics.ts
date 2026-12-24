@@ -22,7 +22,8 @@ export const parseNumber = (v: string | undefined): number | null => {
   const n = Number(normalized);
 
   if (Number.isNaN(n)) return null;
-  return String(v).trim().startsWith("-") ? -n : n;
+  const isNegative = /^\D*-/.test(String(v)); // "-50" or "kr. -50"
+  return isNegative ? -n : n;
 };
 
 const buildMonth = (year: string, month: string): string | null => {

@@ -64,8 +64,13 @@ export default function Dashboard() {
     if (!file) return;
     Papa.parse(file, {
       header: true,
+      skipEmptyLines: "greedy", // also skips lines like ",,,,"
       complete: async (results) => {
         const data = results.data as any[];
+        if (data.length === 0) {
+          alert("This file has no data rows.");
+          return;
+        }
         const cols = Object.keys(data[0]);
         setHeaders(cols);
         setUserSubmitData(data);
