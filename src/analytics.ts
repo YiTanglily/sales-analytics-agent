@@ -1,8 +1,12 @@
 export const parseNumber = (v: string | undefined): number | null => {
   if (v === undefined) return null;
 
-  const s = String(v).replace(/[^\d,.]/g, "");
-  const hasDecimal = /[,.]\d\d?$/.test(s);
+  const s = String(v)
+    .replace(/[a-z]+\.?/gi, "") // "kr. 50" -> " 50"
+    .replace(/[^\d,.]/g, "");
+  // 1,249 or 1.234.567: groups of exactly 3 digits
+  const isThousands = /^[1-9]\d{0,2}([.,])\d{3}(\1\d{3})*$/.test(s);
+  const hasDecimal = /[.,]/.test(s) && !isThousands;
 
   let normalized: string;
   if (hasDecimal) {
@@ -37,7 +41,19 @@ export const toMonth = (date: string | undefined): string | null => {
   // Format 2: 15/03/2026 (day first)
   const f2 = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})([T ].*)?$/);
   if (f2) return buildMonth(f2[3], f2[2]);
+  // Format 3: 2026-03 (no day)
+  const f3 = s.match(/^(\d{4})[/.-](\d{1,2})$/);
+  if (f3) return buildMonth(f3[1], f3[2]);
   return null;
+};
+
+const RETURN_MARKERS = ["1", "yes", "y", "true", "是"];
+
+// "2026-03" -> "2026-02", "2026-01" -> "2025-12"
+const previousMonth = (month: string): string => {
+  const [y, m] = month.split("-").map(Number);
+  if (m === 1) return `${y - 1}-12`;
+  return `${y}-${String(m - 1).padStart(2, "0")}`;
 };
 
 export function calculateStates(
@@ -61,10 +77,11 @@ export function calculateStates(
   // Return rate
   const returnData = (row: any) => {
     const r = row["Return"] || row["return"] || row["退货"] || "0";
-    return r === "1" || r === "yes" || r === "Yes";
+    return RETURN_MARKERS.includes(r.trim().toLowerCase());
   };
   const returnCount = validData.filter(returnData).length;
-  const returnRate = ((returnCount / total) * 100).toFixed(2);
+  const returnRate =
+    total === 0 ? "0.00" : ((returnCount / total) * 100).toFixed(2);
 
   // category revenue and the detail of returning-rate
   const categoryData: Record<
@@ -102,12 +119,14 @@ export function calculateStates(
   // Product categories with a return rate exceeding twice the average.
 
   const averageReturnRate = returnCount / total;
-  const anomalies = categoryAnalysis.filter(
-    (cat) => parseFloat(cat.returnRate) / 100 > averageReturnRate * 2,
-  );
+  const anomalies = categoryAnalysis.filter((cat) => {
+    const { returns, count } = categoryData[cat.category];
+    return returns / count > averageReturnRate * 2;
+  });
 
   //   Top 5 popular products
   const productData: Record<string, { revenue: number; count: number }> = {};
+  let unnamedRows = 0;
   validData.forEach((row) => {
     const productName =
       row["ProductName"] ||
@@ -115,7 +134,11 @@ export function calculateStates(
       row["Item Name"] ||
       row["产品"] ||
       row["产品名"] ||
-      "Unknown";
+      "";
+    if (productName.trim() === "") {
+      unnamedRows += 1;
+      return;
+    }
     if (!productData[productName]) {
       productData[productName] = { revenue: 0, count: 0 };
     }
@@ -157,13 +180,14 @@ export function calculateStates(
 
   // rising
   const months = Object.keys(monthlyTrend).sort();
-  const monthlyGrowth: Record<string, string> = {};
+  const monthlyGrowth: Record<string, string | null> = {};
   months.forEach((month, index) => {
     if (index > 0) {
-      const previous = monthlyTrend[months[index - 1]];
+      const previous = monthlyTrend[previousMonth(month)];
       const current = monthlyTrend[month];
-      const growth = (((current - previous) / previous) * 100).toFixed(2);
-      monthlyGrowth[month] = growth + "%";
+      monthlyGrowth[month] = previous
+        ? (((current - previous) / previous) * 100).toFixed(2) + "%"
+        : null;
     }
   });
 
@@ -176,7 +200,8 @@ export function calculateStates(
     anomalies,
     topProducts,
     bottomProducts,
-    monthlyTrend,
+    monthlyTrend: Object.fromEntries(Object.entries(monthlyTrend).sort()),
     monthlyGrowth,
+    unnamedRows,
   };
 }
