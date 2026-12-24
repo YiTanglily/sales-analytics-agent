@@ -36,6 +36,26 @@ SL Analyse solves this with a **"code computes, AI interprets"** design: the num
 - **Bilingual UI** — English / 中文
 - **Authentication & per-user data isolation** via Firebase
 
+## Calculation rules
+
+Real sales exports are messy, so these rules decide what counts:
+
+- **Valid row:** price and quantity are both above 0. Every rate uses valid rows only.
+- **Numbers:** groups of exactly 3 digits are thousands (`1,249` = 1249). Otherwise the last `,` or `.` is the decimal point (`39,50` = 39.5).
+- **Dates:** year first (`2026-03-15`, `2026-03`) or day first (`15-03-2026`), separated by `-`, `/` or `.`.
+- **Returned:** `1`, `yes`, `y`, `true` or `是`, in upper or lower case.
+- **Monthly growth:** `null` when the month before has no sales.
+- **Products without a name:** counted, but not ranked.
+- **Anomaly:** a category whose return rate is more than twice the overall rate, compared before rounding.
+
+## Tests
+
+```bash
+npm test
+```
+
+GitHub Actions runs the tests and the build on every push and pull request.
+
 ## Tech stack
 
 | Layer | Technology |

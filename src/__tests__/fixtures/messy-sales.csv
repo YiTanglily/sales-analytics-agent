@@ -1,0 +1,14 @@
+ProductName,Category,Price,Quantity,Date,Return
+Clutch,Bags,50,2,2026-04-01,no
+Cap,Hats,10,3,2026-04-02,0
+Beanie,Hats,15,1,20-04-2026,0
+Beanie,Hats,0,1,2026-04-21,Yes
+Cap,Hats,10,,2026-04-22,0
+,,,,,
+Runner,Shoes,"39,50",2,2026-01-10,0
+Runner,Shoes,"1.249,00",1,15/01/2026,0
+Sandal,Shoes,20.5,2,2026-01-20 10:30,0
+,Shoes,"€2,000.00",1,2026-02-03,0
+Tote,Bags,89.90,1,05/02/2026,YES
+Tote,Bags,89.90,1,2026-02-14, yes 
+Cap,Hats,10,1,abc,0
